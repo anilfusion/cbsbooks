@@ -204,6 +204,7 @@ async def vendor_create(request: Request, user: AdminUser, db: Session = Depends
         db.rollback()
         return render(request, "admin_vendor_form.html", user, vendor=None, status_code=400,
                       error=str(exc), values=dict(form), status_options=_status_options(vendors.VENDOR_STATUSES))
+    db.commit()
     return RedirectResponse(f"/admin/vendors/{vendor.id}?saved=1", status_code=303)
 
 
@@ -226,6 +227,7 @@ async def vendor_update(request: Request, vendor_id: uuid.UUID, user: AdminUser,
         db.rollback()
         return render(request, "admin_vendor_form.html", user, vendor=vendor, status_code=400,
                       error=str(exc), values=dict(form), status_options=_status_options(vendors.VENDOR_STATUSES))
+    db.commit()
     return RedirectResponse(f"/admin/vendors/{vendor_id}?saved=1", status_code=303)
 
 
@@ -276,6 +278,7 @@ async def project_create(request: Request, user: AdminUser, db: Session = Depend
         db.rollback()
         return render(request, "admin_project_form.html", user, status_code=400, error=str(exc),
                       values=dict(form), **_project_context(db, None))
+    db.commit()
     return RedirectResponse(f"/admin/projects/{project.id}?saved=1", status_code=303)
 
 
@@ -298,6 +301,7 @@ async def project_update(request: Request, project_id: uuid.UUID, user: AdminUse
         db.rollback()
         return render(request, "admin_project_form.html", user, status_code=400, error=str(exc),
                       values=dict(form), **_project_context(db, project))
+    db.commit()
     return RedirectResponse(f"/admin/projects/{project_id}?saved=1", status_code=303)
 
 
@@ -321,6 +325,7 @@ async def assignment_add(request: Request, project_id: uuid.UUID, user: AdminUse
         db.rollback()
         return render(request, "admin_project_form.html", user, status_code=400, error=str(exc),
                       values={}, **_project_context(db, project))
+    db.commit()
     return RedirectResponse(f"/admin/projects/{project_id}?saved=1", status_code=303)
 
 
@@ -344,4 +349,5 @@ async def assignment_end(request: Request, assignment_id: uuid.UUID, user: Admin
             raise NotFound() from exc
         return render(request, "admin_project_form.html", user, status_code=400, error=str(exc),
                       values={}, **_project_context(db, target))
+    db.commit()
     return RedirectResponse(f"/admin/projects/{assignment.project_id}?saved=1", status_code=303)
