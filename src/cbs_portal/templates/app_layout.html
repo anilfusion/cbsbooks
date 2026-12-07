@@ -55,7 +55,7 @@
     </form>
   </div>
 </header>
-<main class="mx-auto max-w-6xl p-6">
+<main class="mx-auto {% block main_width %}max-w-6xl{% endblock %} p-6">
   {% if request.query_params.get('saved') or request.query_params.get('verified') or request.query_params.get('deactivated') or request.query_params.get('submitted') or request.query_params.get('done') %}
     <div class="mb-4 rounded bg-green-50 p-3 text-sm text-green-800" role="status">Saved.</div>
   {% endif %}
