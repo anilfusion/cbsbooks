@@ -1,0 +1,24 @@
+{% macro field(name, label, value="", type="text", required=false, hint="", step="") %}
+<label class="block text-sm font-medium">{{ label }}{% if required %} <span class="text-red-600">*</span>{% endif %}
+  <input name="{{ name }}" type="{{ type }}" value="{{ value }}" {% if required %}required{% endif %}
+         {% if step %}step="{{ step }}"{% endif %}
+         class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+  {% if hint %}<span class="block text-xs font-normal text-slate-500">{{ hint }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro select(name, label, options, selected="", required=false) %}
+<label class="block text-sm font-medium">{{ label }}{% if required %} <span class="text-red-600">*</span>{% endif %}
+  <select name="{{ name }}" {% if required %}required{% endif %}
+          class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    {% for value, text in options %}
+      <option value="{{ value }}" {% if value|string == selected|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro button(text, tone="dark") %}
+<button type="submit" class="rounded px-4 py-2 text-sm font-medium text-white
+  {% if tone == 'danger' %}bg-red-700 hover:bg-red-600{% else %}bg-slate-900 hover:bg-slate-700{% endif %}">{{ text }}</button>
+{% endmacro %}

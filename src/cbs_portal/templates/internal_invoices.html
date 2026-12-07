@@ -1,0 +1,51 @@
+{% extends "app_layout.html" %}
+{% block title %}Invoices - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import select, button %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">Contractor invoices</h1>
+  <form method="get" action="/internal/invoices" class="flex items-center gap-2 text-sm">
+    <input type="hidden" name="bucket" value="{{ bucket }}">
+    <select name="contractor" onchange="this.form.requestSubmit()" class="rounded border border-slate-300 px-3 py-1.5">
+      {% for value, text in contractor_options %}
+      <option value="{{ value }}" {% if value == selected_contractor %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+<nav class="mb-4 flex flex-wrap gap-2 text-sm">
+  <a href="/internal/invoices{% if selected_contractor %}?contractor={{ selected_contractor }}{% endif %}"
+     class="rounded-full px-4 py-1.5 {% if not bucket %}bg-slate-900 text-white{% else %}bg-white shadow hover:bg-slate-50{% endif %}">All</a>
+  {% for key, label in labels.items() %}
+  <a href="/internal/invoices?bucket={{ key }}{% if selected_contractor %}&contractor={{ selected_contractor }}{% endif %}"
+     class="rounded-full px-4 py-1.5 {% if key == bucket %}bg-slate-900 text-white{% else %}bg-white text-slate-700 shadow hover:bg-slate-50{% endif %}">
+    {{ label }} <span class="ml-1 text-xs opacity-75">{{ counts[key] }}</span>
+  </a>
+  {% endfor %}
+</nav>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Invoice</th><th class="px-4 py-2">Contractor</th><th class="px-4 py-2">Total</th><th class="px-4 py-2">TDS</th><th class="px-4 py-2">Net pay</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Submitted</th><th class="px-4 py-2">Approved</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      {% set inv = row.invoice %}
+      <tr class="border-t">
+        <td class="px-4 py-2 font-medium">{{ inv.invoice_number }}</td>
+        <td class="px-4 py-2">{{ inv.owner.full_name }}</td>
+        <td class="px-4 py-2">{{ inv.total_amount }} {{ inv.currency }}</td>
+        <td class="px-4 py-2">{{ inv.tds_amount }}</td>
+        <td class="px-4 py-2">{{ inv.net_payable }} {{ inv.currency }}</td>
+        <td class="px-4 py-2">{{ row.progress }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.submitted_at | localtime if inv.submitted_at else '-' }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.approved_at | localtime if inv.approved_at else '-' }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/internal/invoices/{{ inv.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="7">No invoices match.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

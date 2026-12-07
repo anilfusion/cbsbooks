@@ -1,0 +1,36 @@
+{% extends "app_layout.html" %}
+{% from "macros.html" import field, select, button %}
+{% block title %}New bank account - CBS Portal{% endblock %}
+{% block content %}
+{% set v = values or {} %}
+<h1 class="mb-4 text-xl font-semibold">New bank account</h1>
+<form method="post" action="/internal/bank-accounts/new"
+      class="grid max-w-3xl gap-4 rounded-xl bg-white p-6 shadow md:grid-cols-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ select("owner_type", "Owner type", [("COMPANY", "CBS (company)"), ("CONTRACTOR", "Contractor"), ("VENDOR", "Vendor")], v.get("owner_type", "COMPANY"), required=true) }}
+  <label class="block text-sm font-medium">Contractor
+    <select name="owner_id" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+      <option value="">- for company or vendor, choose below -</option>
+      {% for value, text in contractor_options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+    </select>
+    <span class="block text-xs font-normal text-slate-500">Choose a contractor, or a vendor under Vendor below. Leave both empty for a company account.</span>
+  </label>
+  {{ field("label", "Label", v.get("label", ""), required=true, hint="e.g. CBS Operating – Chase") }}
+  {{ field("bank_name", "Bank name", v.get("bank_name", ""), required=true) }}
+  {{ field("account_holder_name", "Account holder name", v.get("account_holder_name", ""), required=true) }}
+  {{ select("account_type", "Account type", [("CHECKING", "Checking"), ("SAVINGS", "Savings"), ("OTHER", "Other")], v.get("account_type", "CHECKING")) }}
+  {{ field("country", "Country (2 letters)", v.get("country", "US"), required=true) }}
+  {{ field("currency", "Currency (3 letters)", v.get("currency", "USD"), required=true) }}
+  {{ field("account_number", "Account number", "", required=true, hint="Stored encrypted. Shown only as the last four digits.") }}
+  {{ field("routing_or_sort", "Routing / sort code (optional)", "") }}
+  {{ field("iban", "IBAN (optional)", "") }}
+  {{ field("swift_bic", "SWIFT / BIC (optional)", v.get("swift_bic", "")) }}
+  <label class="block text-sm font-medium md:col-span-2">Vendor
+    <select name="owner_id" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+      <option value="">- not a vendor account -</option>
+      {% for value, text in vendor_options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="md:col-span-2">{{ button("Save account") }}</div>
+</form>
+{% endblock %}

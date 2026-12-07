@@ -1,0 +1,40 @@
+{% extends "app_layout.html" %}
+{% block title %}{{ payout.payment_number }} - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<div class="mb-4"><a class="text-sm text-blue-700 hover:underline" href="/internal/payouts">&larr; Payouts</a>
+  <h1 class="mt-2 text-xl font-semibold">{{ payout.payment_number }}</h1>
+  <p class="text-sm text-slate-600">{{ payout.amount }} {{ payout.currency }} &middot; {{ payout.method }} &middot; invoice {{ invoice.invoice_number }} &middot; <span class="font-medium">{{ payout.status }}</span></p>
+</div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow md:grid-cols-2 text-sm">
+  <div><div class="font-medium">Paid from (CBS)</div><div>{{ payout.bank_snapshot.paid_from.label }} &middot; {{ payout.bank_snapshot.paid_from.bank_name }} &middot; •••• {{ payout.bank_snapshot.paid_from.last4 }}</div></div>
+  <div><div class="font-medium">Paid to (contractor)</div><div>{{ payout.bank_snapshot.paid_to.label }} &middot; •••• {{ payout.bank_snapshot.paid_to.last4 }}</div></div>
+  <div><div class="font-medium">Timeline</div>
+    <div>Planned {{ payout.planned_at | localtime }}</div>
+    {% if payout.paid_at %}<div>Paid {{ payout.paid_at | localtime }}</div>{% endif %}
+    {% if payout.voided_at %}<div>Voided {{ payout.voided_at | localtime }}: {{ payout.void_reason }}</div>{% endif %}</div>
+  <div><div class="font-medium">Bank reference</div><div>{{ payout.external_reference or '-' }}</div></div>
+</section>
+{% if can_write and payout.status == 'PLANNED' %}
+<div class="flex flex-wrap gap-6">
+  <form method="post" action="/internal/payouts/{{ payout.id }}/paid" class="flex flex-wrap items-end gap-3 rounded-xl bg-white p-5 shadow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="text-sm font-medium">Paid on (date and time the bank shows)
+      <input type="datetime-local" name="paid_at" max="{{ now }}" required class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="text-sm font-medium">Bank reference
+      <input name="external_reference" maxlength="100" class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    {{ button('Mark paid') }}
+  </form>
+  <form method="post" action="/internal/payouts/{{ payout.id }}/void" class="flex items-end gap-2 rounded-xl bg-white p-5 shadow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="text-sm font-medium">Void reason (min 5 characters)
+      <input name="reason" minlength="5" required class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    {{ button('Void', 'danger') }}
+  </form>
+</div>
+{% endif %}
+{% include "attachments_section.html" %}
+{% endblock %}

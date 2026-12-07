@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    container_name: cbs-portal-db
+    environment:
+      POSTGRES_USER: cbs
+      POSTGRES_PASSWORD: cbs_local_password
+      POSTGRES_DB: cbs_portal
+    ports:
+      - "5432:5432"
+    volumes:
+      - cbs_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cbs -d cbs_portal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The portal itself. `docker compose up --build` starts it on http://localhost:8000.
+  # The bank data key is read from .env (CBS_BANK_DATA_KEY), the same as a local run.
+  app:
+    build: .
+    container_name: cbs-portal-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CBS_ENV: local
+      CBS_DATABASE_URL: postgresql+psycopg://cbs:cbs_local_password@db:5432/cbs_portal
+      CBS_SESSION_SECRET: ${CBS_SESSION_SECRET:-local-only-change-me}
+      CBS_BANK_DATA_KEY: ${CBS_BANK_DATA_KEY:?Set CBS_BANK_DATA_KEY in .env first}
+      CBS_BANK_DATA_KEY_ID: ${CBS_BANK_DATA_KEY_ID:-local-1}
+      CBS_STORAGE_DIR: /app/var/storage
+    ports:
+      - "8000:8000"
+    volumes:
+      - cbs_storage:/app/var/storage
+
+volumes:
+  cbs_pgdata:
+  cbs_storage:

@@ -1,0 +1,28 @@
+{% extends "app_layout.html" %}
+{% block title %}Vendors - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold">Vendors</h1>
+  <a href="/admin/vendors/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New vendor</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Code</th><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for v in all_vendors %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ v.code }}</td>
+        <td class="px-4 py-2">{{ v.name }}</td>
+        <td class="px-4 py-2">{{ v.email or "" }}</td>
+        <td class="px-4 py-2">{{ v.status }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/admin/vendors/{{ v.id }}">Edit</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="5">No vendors yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

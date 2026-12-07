@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+
+# Attachments are stored here. Keep this folder out of git.
+var/
+.DS_Store

@@ -1,0 +1,20 @@
+{% extends "app_layout.html" %}
+{% block title %}Record receipt - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import field, select, button %}
+<h1 class="mb-1 text-xl font-semibold">Record a vendor receipt</h1>
+<p class="mb-4 text-sm text-slate-600">Enter a payment that has already reached the CBS bank account. The app does not move money.</p>
+<form method="post" action="/internal/receipts/new" class="grid max-w-3xl gap-4 rounded-xl bg-white p-6 shadow md:grid-cols-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ select("vendor_id", "Vendor", vendor_options, values.get("vendor_id", ""), required=true) }}
+  {{ select("project_id", "Project (optional)", project_options, values.get("project_id", "")) }}
+  {{ field("amount", "Amount", values.get("amount", ""), type="number", required=true, step="0.01") }}
+  {{ field("currency", "Currency (3 letters)", values.get("currency", "USD"), required=true) }}
+  {{ field("received_on", "Date received in bank", values.get("received_on", today), type="date", required=true) }}
+  {{ select("method", "Method", methods, values.get("method", "ACH"), required=true) }}
+  {{ select("received_into_account_id", "CBS account it landed in", company_options, values.get("received_into_account_id", ""), required=true) }}
+  {{ select("paid_from_account_id", "Vendor account it came from (if known)", paid_from_options, values.get("paid_from_account_id", "")) }}
+  {{ field("external_reference", "Bank reference (optional, unique per vendor)", values.get("external_reference", "")) }}
+  <div class="md:col-span-2">{{ button("Record receipt") }}</div>
+</form>
+{% endblock %}

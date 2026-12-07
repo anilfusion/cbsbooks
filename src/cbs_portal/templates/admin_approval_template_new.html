@@ -1,0 +1,18 @@
+{% extends "app_layout.html" %}
+{% block title %}New approval chain - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import select, field, button %}
+<h1 class="mb-4 text-xl font-semibold">New approval chain</h1>
+<form method="post" action="/admin/approval-templates/new" class="max-w-xl space-y-4 rounded-xl bg-white p-6 shadow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ field("name", "Name", values.get("name", ""), required=true) }}
+  {{ select("entity_type", "Applies to", entity_options, values.get("entity_type", "TIMESHEET"), required=true) }}
+  {{ select("contractor_user_id", "Contractor (optional override)", contractor_options, values.get("contractor_user_id", "")) }}
+  {{ select("project_id", "Project (optional override)", project_options, values.get("project_id", "")) }}
+  <label class="flex items-center gap-2 text-sm">
+    <input type="checkbox" name="is_default" {% if values.get("is_default") %}checked{% endif %}> Make this the default for its entity type
+  </label>
+  <p class="text-xs text-slate-500">A default cannot have a contractor or project override. Only one default per entity type.</p>
+  {{ button("Create chain") }}
+</form>
+{% endblock %}

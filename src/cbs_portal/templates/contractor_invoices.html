@@ -1,0 +1,46 @@
+{% extends "app_layout.html" %}
+{% block title %}My invoices - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">My invoices</h1>
+  <a href="/contractor/invoices/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New invoice</a>
+</div>
+<nav class="mb-4 flex flex-wrap gap-2 text-sm">
+  {% for key, label in labels.items() %}
+  <a href="/contractor/invoices?bucket={{ key }}"
+     class="rounded-full px-4 py-1.5 {% if key == bucket %}bg-slate-900 text-white{% else %}bg-white text-slate-700 shadow hover:bg-slate-50{% endif %}">
+    {{ label }} <span class="ml-1 text-xs opacity-75">{{ counts[key] }}</span>
+  </a>
+  {% endfor %}
+</nav>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Invoice</th><th class="px-4 py-2">Period</th><th class="px-4 py-2">Total</th><th class="px-4 py-2">TDS</th><th class="px-4 py-2">Net pay</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Created</th><th class="px-4 py-2">Submitted</th><th class="px-4 py-2">Approved</th><th class="px-4 py-2">Paid</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      {% set inv = row.invoice %}
+      <tr class="border-t">
+        <td class="px-4 py-2 font-medium">{{ inv.invoice_number }}</td>
+        <td class="px-4 py-2">{{ inv.period_start }} to {{ inv.period_end }}</td>
+        <td class="px-4 py-2">{{ inv.total_amount }} {{ inv.currency }}</td>
+        <td class="px-4 py-2">{{ inv.tds_amount }}</td>
+        <td class="px-4 py-2">{{ inv.net_payable }} {{ inv.currency }}</td>
+        <td class="px-4 py-2">
+          {{ row.progress }}
+          {% if inv.status == 'RETURNED' %}<span class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">action needed</span>{% endif %}
+        </td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.created_at | localtime }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.submitted_at | localtime if inv.submitted_at else '-' }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.approved_at | localtime if inv.approved_at else '-' }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ inv.paid_at | localtime if inv.paid_at else '-' }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/contractor/invoices/{{ inv.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="9">Nothing here.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

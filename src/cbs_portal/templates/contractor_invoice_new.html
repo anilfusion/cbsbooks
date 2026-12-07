@@ -1,0 +1,51 @@
+{% extends "app_layout.html" %}
+{% block title %}New invoice - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<h1 class="mb-1 text-xl font-semibold">New invoice</h1>
+<p class="mb-4 text-sm text-slate-600">Pick a period, then select the approved hours to bill. Hours already on an invoice are not listed.</p>
+
+<form method="get" action="/contractor/invoices/new" class="mb-6 flex flex-wrap items-end gap-3 rounded-xl bg-white p-5 shadow">
+  <label class="block text-sm font-medium">Period start
+    <input type="date" name="start" value="{{ start }}" required class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+  </label>
+  <label class="block text-sm font-medium">Period end
+    <input type="date" name="end" value="{{ end }}" required class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+  </label>
+  {{ button('Show approved hours') }}
+</form>
+
+{% if start and end %}
+<form method="post" action="/contractor/invoices" class="space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="period_start" value="{{ start }}">
+  <input type="hidden" name="period_end" value="{{ end }}">
+  {% if eligible %}
+  <div class="overflow-x-auto rounded-xl bg-white shadow">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left">
+        <tr><th class="px-4 py-2"></th><th class="px-4 py-2">Date</th><th class="px-4 py-2">Project</th><th class="px-4 py-2">Hours</th><th class="px-4 py-2">Description</th></tr>
+      </thead>
+      <tbody>
+      {% for e in eligible %}
+        <tr class="border-t">
+          <td class="px-4 py-2"><input type="checkbox" name="entry_ids" value="{{ e.id }}" checked></td>
+          <td class="px-4 py-2">{{ e.work_date }}</td>
+          <td class="px-4 py-2">{{ e.project.code }} {{ e.project.name }}</td>
+          <td class="px-4 py-2">{{ e.hours }}</td>
+          <td class="px-4 py-2">{{ e.description or '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <label class="block text-sm font-medium">Notes for the approver (optional)
+    <textarea name="notes" rows="2" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">{{ values.get('notes', '') }}</textarea>
+  </label>
+  {{ button('Create draft invoice') }}
+  {% else %}
+  <p class="text-sm text-slate-500">No approved, unbilled hours in this period. Hours appear here once their timesheet is approved.</p>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

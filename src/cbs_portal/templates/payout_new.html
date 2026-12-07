@@ -1,0 +1,23 @@
+{% extends "app_layout.html" %}
+{% block title %}Plan payout - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import select, field, button %}
+<h1 class="mb-1 text-xl font-semibold">Plan a contractor payout</h1>
+<p class="mb-4 text-sm text-slate-600">Record the payment before or as it is made. Only verified contractor accounts can be chosen. Mark it paid afterwards with the bank reference.</p>
+<form method="get" action="/internal/payouts/new" class="mb-6 flex items-end gap-3 rounded-xl bg-white p-5 shadow">
+  {{ select("invoice_id", "Invoice (approved, not yet paid)", invoice_options, values.get("invoice_id", "")) }}
+  <button class="rounded border px-3 py-2 text-sm hover:bg-slate-50">Load invoice</button>
+</form>
+{% if selected %}
+<form method="post" action="/internal/payouts/new" class="grid max-w-3xl gap-4 rounded-xl bg-white p-6 shadow md:grid-cols-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="invoice_id" value="{{ selected.id }}">
+  <div class="md:col-span-2 text-sm">{{ selected.invoice_number }} &middot; {{ selected.owner.full_name }} &middot; total {{ selected.total_amount }}, TDS {{ selected.tds_amount }}, net pay {{ selected.net_payable }} {{ selected.currency }} &middot; balance still due <span class="font-semibold">{{ balance }} {{ selected.currency }}</span></div>
+  {{ field("amount", "Amount (" ~ selected.currency ~ ")", values.get("amount", ""), type="number", required=true, step="0.01") }}
+  {{ select("method", "Method", methods, values.get("method", "ACH"), required=true) }}
+  {{ select("paid_from_account_id", "CBS account paying", company_options, values.get("paid_from_account_id", ""), required=true) }}
+  {{ select("paid_to_account_id", "Contractor account receiving", to_options, values.get("paid_to_account_id", ""), required=true) }}
+  <div class="md:col-span-2">{{ button("Plan payout") }}</div>
+</form>
+{% endif %}
+{% endblock %}

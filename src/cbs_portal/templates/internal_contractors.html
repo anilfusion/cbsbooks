@@ -1,0 +1,25 @@
+{% extends "app_layout.html" %}
+{% block title %}Contractors - CBS Portal{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-xl font-semibold">Contractors</h1>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Code</th><th class="px-4 py-2">Name</th><th class="px-4 py-2">Engagement</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for p in profiles %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ p.employee_code }}</td>
+        <td class="px-4 py-2">{{ p.legal_name }}</td>
+        <td class="px-4 py-2">{{ p.engagement_type }}</td>
+        <td class="px-4 py-2">{{ p.status }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/internal/contractors/{{ p.user_id }}">View</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="5">No contractors yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

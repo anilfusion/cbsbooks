@@ -1,0 +1,31 @@
+{% extends "app_layout.html" %}
+{% block title %}Approval chains - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <div>
+    <h1 class="text-xl font-semibold">Approval chains</h1>
+    <p class="text-sm text-slate-600">Each step is ANY (one approver is enough) or ALL (every approver must approve). Contractor and project specific chains override the default.</p>
+  </div>
+  <a href="/admin/approval-templates/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New chain</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Applies to</th><th class="px-4 py-2">Scope</th><th class="px-4 py-2">Steps</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for t in templates %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ t.name }}{% if t.is_default %} <span class="rounded bg-green-100 px-2 py-0.5 text-xs text-green-800">default</span>{% endif %}</td>
+        <td class="px-4 py-2">{{ 'Timesheets' if t.entity_type == 'TIMESHEET' else 'Invoices' }}</td>
+        <td class="px-4 py-2">{% if t.contractor_user_id or t.project_id %}Override{% else %}Default{% endif %}</td>
+        <td class="px-4 py-2">{{ t.steps | length }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/admin/approval-templates/{{ t.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="5">No approval chains yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

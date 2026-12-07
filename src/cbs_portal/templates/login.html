@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in - CBS Portal{% endblock %}
+{% block body %}
+<div class="flex min-h-screen items-center justify-center p-6">
+  <div class="w-full max-w-sm rounded-xl bg-white p-8 shadow">
+    <img src="/static/brand/cbs-logo.jpeg" alt="CBS logo" class="mx-auto mb-4 h-16 w-auto">
+    <h1 class="mb-1 text-center text-2xl font-semibold text-sky-600">CBS Portal</h1>
+    <p class="mb-6 text-sm text-slate-500">Sign in to continue</p>
+
+    {% if error %}
+    <div class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="block text-sm font-medium">Email
+        <input name="email" type="email" required autocomplete="username"
+               class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+      </label>
+      <label class="block text-sm font-medium">Password
+        <input name="password" type="password" required autocomplete="current-password"
+               class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+      </label>
+      <button type="submit"
+              class="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700">
+        Sign in
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

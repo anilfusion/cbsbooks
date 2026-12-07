@@ -1,0 +1,11 @@
+{% extends "app_layout.html" %}
+{% block title %}{{ area }} - CBS Portal{% endblock %}
+{% block content %}
+<div class="rounded-xl bg-white p-6 shadow">
+  <h1 class="mb-2 text-xl font-semibold">{{ area }}</h1>
+  <h2 class="mb-2 mt-4 font-medium">Your roles</h2>
+  <ul class="list-disc pl-6 text-sm">
+    {% for role in roles %}<li>{{ role }}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "app_layout.html" %}
+{% block title %}Reports - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+  <h1 class="text-xl font-semibold">Reports</h1>
+  <form method="get" action="/internal/reports" class="flex flex-wrap items-end gap-2 text-sm">
+    <label class="font-medium">From <input type="date" name="start" value="{{ start }}" onchange="this.form.requestSubmit()" class="mt-1 rounded border border-slate-300 px-2 py-1.5"></label>
+    <label class="font-medium">To <input type="date" name="end" value="{{ end }}" onchange="this.form.requestSubmit()" class="mt-1 rounded border border-slate-300 px-2 py-1.5"></label>
+    <label class="font-medium">Contractor
+      <select name="contractor" onchange="this.form.requestSubmit()" class="mt-1 rounded border border-slate-300 px-2 py-1.5">
+        {% for value, text in contractor_options %}
+        <option value="{{ value }}" {% if value == selected_contractor %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="font-medium">Project
+      <select name="project" onchange="this.form.requestSubmit()" class="mt-1 rounded border border-slate-300 px-2 py-1.5">
+        {% for value, text in project_options %}
+        <option value="{{ value }}" {% if value == selected_project %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+</div>
+{% for r in reports %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="font-medium">{{ r.title }}{% if r.key == 'receivables' %} <span class="text-xs font-normal text-slate-500">(not filtered by contractor or project)</span>{% endif %}</h2>
+    <a class="text-sm text-blue-700 hover:underline" href="/internal/reports/{{ r.key }}.csv?start={{ start }}&end={{ end }}&contractor={{ selected_contractor }}&project={{ selected_project }}">Download CSV</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 text-left"><tr>{% for h in r.headers %}<th class="px-3 py-2">{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in r.rows %}
+        <tr class="border-t">{% for cell in row %}<td class="px-3 py-2">{{ cell }}</td>{% endfor %}</tr>
+      {% else %}
+        <tr><td class="px-3 py-3 text-slate-500" colspan="{{ r.headers | length }}">Nothing in this period.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

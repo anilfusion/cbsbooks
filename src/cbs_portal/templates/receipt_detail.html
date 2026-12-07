@@ -1,0 +1,40 @@
+{% extends "app_layout.html" %}
+{% block title %}{{ receipt.receipt_number }} - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<div class="mb-4"><a class="text-sm text-blue-700 hover:underline" href="/internal/receipts">&larr; Receipts</a>
+  <h1 class="mt-2 text-xl font-semibold">{{ receipt.receipt_number }} &middot; {{ vendor.name }}</h1>
+  <p class="text-sm text-slate-600">{{ receipt.amount }} {{ receipt.currency }} &middot; {{ receipt.method }} &middot; received {{ receipt.received_on }} &middot; <span class="font-medium">{{ receipt.status }}</span></p>
+</div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-5 shadow md:grid-cols-2 text-sm">
+  <div><div class="font-medium">CBS account received into</div>
+    <div>{{ receipt.bank_snapshot.received_into.label }} &middot; {{ receipt.bank_snapshot.received_into.bank_name }} &middot; •••• {{ receipt.bank_snapshot.received_into.last4 }}</div></div>
+  <div><div class="font-medium">Vendor account paid from</div>
+    <div>{% if receipt.bank_snapshot.paid_from %}{{ receipt.bank_snapshot.paid_from.label }} &middot; •••• {{ receipt.bank_snapshot.paid_from.last4 }}{% else %}Not recorded{% endif %}</div></div>
+  <div><div class="font-medium">Bank reference</div><div>{{ receipt.external_reference or '-' }}</div></div>
+  <div><div class="font-medium">Timeline</div>
+    <div>Recorded {{ receipt.recorded_at | localtime }}</div>
+    {% if receipt.reconciled_at %}<div>Reconciled {{ receipt.reconciled_at | localtime }}</div>{% endif %}
+    {% if receipt.voided_at %}<div>Voided {{ receipt.voided_at | localtime }}: {{ receipt.void_reason }}</div>{% endif %}</div>
+</section>
+{% if can_write %}
+<div class="flex flex-wrap gap-4">
+  {% if receipt.status == 'RECORDED' %}
+  <form method="post" action="/internal/receipts/{{ receipt.id }}/reconcile">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ button('Mark reconciled') }}
+  </form>
+  {% endif %}
+  {% if receipt.status != 'VOIDED' %}
+  <form method="post" action="/internal/receipts/{{ receipt.id }}/void" class="flex items-end gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="text-sm font-medium">Void reason (min 5 characters)
+      <input name="reason" minlength="5" required class="mt-1 rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    {{ button('Void receipt', 'danger') }}
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% include "attachments_section.html" %}
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "app_layout.html" %}
+{% block title %}Timesheet {{ week }} - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-xl font-semibold">Week {{ week }} to {{ week_end }}</h1>
+    <p class="text-sm text-slate-600">
+      Status: <span class="font-medium">{{ timesheet.status if timesheet else 'NOT STARTED' }}</span>
+      {% if timesheet %}&middot; Total {{ timesheet.total_hours }} h{% endif %}
+    </p>
+    {% if timesheet and timesheet.status == 'REJECTED' and timesheet.decision_comment %}
+      <p class="mt-2 rounded bg-amber-50 p-2 text-sm text-amber-800">Returned: {{ timesheet.decision_comment }}</p>
+    {% endif %}
+  </div>
+  <div class="flex gap-2 text-sm">
+    <a class="rounded border px-3 py-1.5 hover:bg-slate-50" href="/contractor/timesheets/{{ prev_week }}">&larr; Previous week</a>
+    <a class="rounded border px-3 py-1.5 hover:bg-slate-50" href="/contractor/timesheets/{{ next_week }}">Next week &rarr;</a>
+  </div>
+</div>
+
+{% if timesheet and timesheet.entries %}
+<div class="mb-6 overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Project</th><th class="px-4 py-2">Hours</th><th class="px-4 py-2">Billable</th><th class="px-4 py-2">Task</th><th class="px-4 py-2">Description</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for e in timesheet.entries | sort(attribute='work_date') %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ e.work_date }}</td>
+        <td class="px-4 py-2">{{ e.project.code }} {{ e.project.name }}</td>
+        <td class="px-4 py-2">{{ e.hours }}</td>
+        <td class="px-4 py-2">{{ 'Yes' if e.billable else 'No' }}</td>
+        <td class="px-4 py-2">{{ e.task }}</td>
+        <td class="px-4 py-2">{{ e.description or '' }}</td>
+        <td class="px-4 py-2 text-right">
+          {% if editable %}
+          <a class="mr-3 text-blue-700 hover:underline" href="/contractor/timesheets/{{ week }}?edit={{ e.id }}#edit">Edit</a>
+          <form method="post" action="/contractor/entries/{{ e.id }}/delete" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-red-700 hover:underline">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% if editing and editing == e.id and editable %}
+      <tr class="border-t bg-slate-50" id="edit">
+        <td colspan="7" class="px-4 py-3">
+          <form method="post" action="/contractor/entries/{{ e.id }}/update" class="grid gap-3 md:grid-cols-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="block text-sm font-medium">Date
+              <input name="work_date" type="date" min="{{ week }}" max="{{ week_end }}" required
+                     value="{{ edit_values.get('work_date', e.work_date) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label class="block text-sm font-medium md:col-span-2">Project
+              <select name="project_id" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+                {% for p in edit_projects %}
+                <option value="{{ p.id }}" {% if edit_values.get('project_id', e.project_id)|string == p.id|string %}selected{% endif %}>{{ p.code }} {{ p.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="block text-sm font-medium">Hours
+              <input name="hours" type="number" step="0.25" min="0.25" max="24" required
+                     value="{{ edit_values.get('hours', e.hours) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label class="block text-sm font-medium md:col-span-2">Task <span class="text-red-600">*</span>
+              <input name="task" required maxlength="200" value="{{ edit_values.get('task', e.task) }}"
+                     class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label class="block text-sm font-medium md:col-span-2">Description (optional)
+              <input name="description" maxlength="500" value="{{ edit_values.get('description', e.description or '') }}"
+                     class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <div class="flex items-end gap-3">
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="billable" {% if ('billable' in edit_values and edit_values.get('billable') == 'on') or ('billable' not in edit_values and e.billable) %}checked{% endif %}> Billable</label>
+              {{ button('Save changes') }}
+              <a class="text-sm text-slate-600 hover:underline" href="/contractor/timesheets/{{ week }}">Cancel</a>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if editable %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">Add hours</h2>
+  {% if projects_available %}
+  <form method="post" action="/contractor/timesheets/{{ week }}/entries" class="grid gap-3 md:grid-cols-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="block text-sm font-medium">Date
+      <input name="work_date" type="date" min="{{ week }}" max="{{ week_end }}" required
+             value="{{ values.get('work_date', week) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Project
+      <select name="project_id" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+        {% for p in projects_available %}
+        <option value="{{ p.id }}" {% if values.get('project_id')|string == p.id|string %}selected{% endif %}>{{ p.code }} {{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="block text-sm font-medium">Hours
+      <input name="hours" type="number" step="0.25" min="0.25" max="24" required
+             value="{{ values.get('hours', '') }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Task <span class="text-red-600">*</span>
+      <input name="task" required maxlength="200" value="{{ values.get('task', '') }}" placeholder="What did you work on?"
+             class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Description (optional)
+      <input name="description" maxlength="500" value="{{ values.get('description', '') }}"
+             class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <div class="flex items-end gap-3">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="billable" checked> Billable</label>
+      {{ button('Add') }}
+    </div>
+  </form>
+  <p class="mt-2 text-xs text-slate-500">Only projects you are assigned to during this week are listed.</p>
+  {% else %}
+  <p class="text-sm text-slate-500">You have no active project assignments covering this week. Ask an admin to assign you.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="mb-6 flex flex-wrap gap-3">
+  {% if editable and timesheet and timesheet.entries %}
+  <form method="post" action="/contractor/timesheets/{{ week }}/submit">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ button('Submit for approval') }}
+  </form>
+  {% endif %}
+  {% if timesheet and timesheet.status == 'SUBMITTED' %}
+  <form method="post" action="/contractor/timesheets/{{ week }}/withdraw">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ button('Withdraw', 'danger') }}
+  </form>
+  {% endif %}
+</div>
+
+{% if chain %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">Approval chain</h2>
+  <ol class="space-y-3 text-sm">
+    {% for step in chain %}
+    <li class="rounded border border-slate-200 p-3">
+      <div class="font-medium">{{ step.name }} <span class="text-slate-500">({{ step.rule }})</span>
+        <span class="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs">{{ step.status }}</span></div>
+      <ul class="mt-1 text-slate-600">
+        {% for t in step.tasks %}
+        <li>{{ t.approver }}: {{ t.decision }}{% if t.comment %} &mdash; {{ t.comment }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">History</h2>
+  <ul class="space-y-1 text-sm">
+    {% for h in history %}
+    <li>{{ h.occurred_at | localtime }} &middot; {{ h.from_status or 'NEW' }} &rarr; {{ h.to_status }}{% if h.comment %} &middot; {{ h.comment }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

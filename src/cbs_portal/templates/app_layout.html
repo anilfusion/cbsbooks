@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-4 shadow">
+  <div>
+    <a href="/" class="flex items-center gap-3">
+      <img src="/static/brand/cbs-logo.jpeg" alt="CBS logo" class="h-12 w-auto">
+      <span class="text-lg font-semibold text-sky-600">{{ 'CBS Contractor Portal' if (user.role_names | length == 1 and 'CONTRACTOR' in user.role_names) else 'CBS Portal' }}</span>
+    </a>
+    <nav class="mt-1 flex flex-wrap gap-4 text-sm text-sky-500">
+      {% if 'ADMIN' in user.role_names %}
+        <a class="hover:underline" href="/admin/users">Users</a>
+        <a class="hover:underline" href="/admin/vendors">Vendors</a>
+        <a class="hover:underline" href="/admin/projects">Projects</a>
+        <a class="hover:underline" href="/admin/timesheets">Timesheets</a>
+        <a class="hover:underline" href="/admin/approval-templates">Approval chains</a>
+        <a class="hover:underline" href="/admin/audit">Audit</a>
+      {% endif %}
+      {% if user.role_names.intersection(['INTERNAL', 'FINANCE', 'APPROVER']) %}
+        <a class="hover:underline" href="/internal/timesheets">Timesheets</a>
+      {% endif %}
+      {% if user.role_names.intersection(['INTERNAL', 'FINANCE', 'APPROVER', 'ADMIN']) %}
+        <a class="hover:underline" href="/internal/invoices">Invoices</a>
+      {% endif %}
+      {% if user.role_names.intersection(['INTERNAL', 'FINANCE', 'ADMIN']) %}
+        <a class="hover:underline" href="/internal/receipts">Receipts</a>
+        <a class="hover:underline" href="/internal/payouts">Payouts</a>
+        <a class="hover:underline" href="/internal/reports">Reports</a>
+      {% endif %}
+      {% if 'APPROVER' in user.role_names %}
+        <a class="hover:underline" href="/internal/approvals">Approvals</a>
+      {% endif %}
+      {% if user.role_names.intersection(['INTERNAL', 'FINANCE', 'APPROVER', 'ADMIN']) %}
+        <a class="hover:underline" href="/internal/contractors">Contractors</a>
+      {% endif %}
+      {% if user.role_names.intersection(['INTERNAL', 'FINANCE', 'ADMIN']) %}
+        <a class="hover:underline" href="/internal/bank-accounts">Bank accounts</a>
+      {% endif %}
+      {% if 'CONTRACTOR' in user.role_names %}
+        <a class="hover:underline" href="/contractor/profile">My profile</a>
+        <a class="hover:underline" href="/contractor/timesheets">My timesheets</a>
+        <a class="hover:underline" href="/contractor/invoices">My invoices</a>
+      {% endif %}
+    </nav>
+  </div>
+  <div class="flex items-center gap-4">
+    <div class="text-right text-sm">
+      <div class="font-medium">{{ user.full_name }}</div>
+      <div class="text-slate-500">{{ user.email }}</div>
+    </div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">
+        Sign out
+      </button>
+    </form>
+  </div>
+</header>
+<main class="mx-auto max-w-6xl p-6">
+  {% if request.query_params.get('saved') or request.query_params.get('verified') or request.query_params.get('deactivated') or request.query_params.get('submitted') or request.query_params.get('done') %}
+    <div class="mb-4 rounded bg-green-50 p-3 text-sm text-green-800" role="status">Saved.</div>
+  {% endif %}
+  {% if error %}
+    <div class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

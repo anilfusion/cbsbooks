@@ -1,0 +1,36 @@
+{% extends "app_layout.html" %}
+{% block title %}Timesheets - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">Timesheets</h1>
+  <form method="get" action="{{ base }}/timesheets" class="flex items-center gap-2 text-sm">
+    <select name="status" onchange="this.form.requestSubmit()" class="rounded border border-slate-300 px-3 py-1.5">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Contractor</th><th class="px-4 py-2">Week of</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Hours</th><th class="px-4 py-2">Submitted</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for t in rows %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ t.owner.full_name }}</td>
+        <td class="px-4 py-2">{{ t.week_start }}</td>
+        <td class="px-4 py-2">{{ t.status }}</td>
+        <td class="px-4 py-2">{{ t.total_hours }}</td>
+        <td class="px-4 py-2">{{ t.submitted_at | localtime if t.submitted_at else '-' }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="{{ base }}/timesheets/{{ t.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="6">No timesheets match.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

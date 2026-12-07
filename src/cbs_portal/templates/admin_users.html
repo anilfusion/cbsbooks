@@ -1,0 +1,27 @@
+{% extends "app_layout.html" %}
+{% block title %}Users - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold">Users</h1>
+  <a href="/admin/users/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New user</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Roles</th><th class="px-4 py-2">Time zone</th><th class="px-4 py-2">Status</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for u in all_users %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ u.full_name }}</td>
+        <td class="px-4 py-2">{{ u.email }}</td>
+        <td class="px-4 py-2">{{ u.role_names | sort | join(", ") }}</td>
+        <td class="px-4 py-2">{{ u.timezone }}</td>
+        <td class="px-4 py-2">{{ "Active" if u.is_active else "Inactive" }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/admin/users/{{ u.id }}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

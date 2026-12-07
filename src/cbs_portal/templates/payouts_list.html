@@ -1,0 +1,43 @@
+{% extends "app_layout.html" %}
+{% block title %}Contractor payouts - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">Contractor payouts</h1>
+  <div class="flex items-center gap-3">
+    <form method="get" action="/internal/payouts" class="flex items-center gap-2 text-sm">
+      <select name="status" onchange="this.form.requestSubmit()" class="rounded border border-slate-300 px-3 py-1.5">
+        <option value="">All statuses</option>
+        {% for s in ['PLANNED', 'PAID', 'VOIDED'] %}
+        <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s.title() }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% if can_write %}
+    <a href="/internal/payouts/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Plan payout</a>
+    {% endif %}
+  </div>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Payment</th><th class="px-4 py-2">Invoice</th><th class="px-4 py-2 text-right">Amount</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Planned</th><th class="px-4 py-2">Paid</th><th class="px-4 py-2">Bank reference</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for p in rows %}
+      <tr class="border-t">
+        <td class="px-4 py-2 font-medium">{{ p.payment_number }}</td>
+        <td class="px-4 py-2">{{ p.bank_snapshot.paid_to.owner }}</td>
+        <td class="px-4 py-2 text-right">{{ p.amount }} {{ p.currency }}</td>
+        <td class="px-4 py-2">{{ p.status }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ p.planned_at | localtime }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ p.paid_at | localtime if p.paid_at else '-' }}</td>
+        <td class="px-4 py-2">{{ p.external_reference or '' }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/internal/payouts/{{ p.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="8">No payouts.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

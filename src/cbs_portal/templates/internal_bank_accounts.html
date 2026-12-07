@@ -1,0 +1,51 @@
+{% extends "app_layout.html" %}
+{% block title %}Bank accounts - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold">Bank accounts</h1>
+  {% if user.role_names.intersection(['INTERNAL', 'ADMIN']) %}
+  <a href="/internal/bank-accounts/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Add account</a>
+  {% endif %}
+</div>
+<p class="mb-4 text-xs text-slate-500">Account numbers are shown masked. A different team member must verify each new account before it can be used for a payment. The app does not move money.</p>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Owner</th><th class="px-4 py-2">Label</th><th class="px-4 py-2">Bank</th><th class="px-4 py-2">Account</th><th class="px-4 py-2">Currency</th><th class="px-4 py-2">Verification</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      {% set a = row.account %}
+      <tr class="border-t align-top">
+        <td class="px-4 py-2">{{ row.owner }}</td>
+        <td class="px-4 py-2">{{ a.label }}</td>
+        <td class="px-4 py-2">{{ a.bank_name }}</td>
+        <td class="px-4 py-2">•••• {{ a.account_number_last4 }}</td>
+        <td class="px-4 py-2">{{ a.currency }}</td>
+        <td class="px-4 py-2">{{ a.verification_status }}</td>
+        <td class="px-4 py-2">{{ a.status }}</td>
+        <td class="px-4 py-2 space-y-1">
+          {% if row.can_verify %}
+          <form method="post" action="/internal/bank-accounts/{{ a.id }}/verify">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-xs text-green-700 hover:underline">Verify</button>
+          </form>
+          {% endif %}
+          {% if row.can_deactivate %}
+          <form method="post" action="/internal/bank-accounts/{{ a.id }}/deactivate">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-xs text-red-700 hover:underline">Deactivate</button>
+          </form>
+          {% endif %}
+          {% if row.can_reveal %}
+          <a class="block text-xs text-blue-700 hover:underline" href="/internal/bank-accounts/{{ a.id }}/reveal">Reveal number</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="8">No bank accounts yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

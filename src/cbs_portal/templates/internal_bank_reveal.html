@@ -1,0 +1,22 @@
+{% extends "app_layout.html" %}
+{% from "macros.html" import field, button %}
+{% block title %}Reveal account number - CBS Portal{% endblock %}
+{% block content %}
+<h1 class="mb-2 text-xl font-semibold">Reveal full account number</h1>
+<p class="mb-6 text-sm text-slate-500">{{ owner }} · {{ account.label }} · {{ account.bank_name }}</p>
+
+<div class="max-w-xl rounded-xl bg-white p-6 shadow">
+  {% if number %}
+    <p class="mb-2 text-sm font-medium">Full account number</p>
+    <p class="mb-4 select-all rounded bg-slate-100 p-3 font-mono text-lg">{{ number }}</p>
+    <p class="text-xs text-slate-500">This reveal has been recorded in the audit log with your reason. Do not copy it into notes or chat.</p>
+  {% else %}
+    <p class="mb-4 text-sm text-slate-600">Enter a reason. It is stored in the audit log with this reveal. The number itself is not stored there.</p>
+    <form method="post" action="/internal/bank-accounts/{{ account.id }}/reveal" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ field("reason", "Reason", "", required=true, hint="For example: payout to contractor, invoice CBS-INV-2026-000123") }}
+      {{ button("Reveal") }}
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

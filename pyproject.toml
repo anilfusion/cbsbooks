@@ -1,0 +1,52 @@
+[project]
+name = "cbs-portal"
+version = "0.1.0"
+description = "CBS account portal: internal and contractor portals for timesheets, invoices and payments"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "argon2-cffi>=23.1",
+    "cryptography>=43",
+    "itsdangerous>=2.2",
+    "python-multipart>=0.0.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cbs_portal"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# FastAPI uses Depends() in parameter defaults by design.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest fixtures imported from another test module are used as parameters by design.
+"tests/integration/test_phase4.py" = ["F811"]
+"tests/integration/test_phase5.py" = ["F811"]
+"tests/integration/test_phase6.py" = ["F811"]
+"tests/integration/test_phase7_invoice_decisions.py" = ["F811"]
+"tests/integration/test_rbac_matrix.py" = ["F811"]

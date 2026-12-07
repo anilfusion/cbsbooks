@@ -1,0 +1,43 @@
+{% extends "app_layout.html" %}
+{% block title %}Vendor receipts - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">Vendor receipts</h1>
+  <div class="flex items-center gap-3">
+    <form method="get" action="/internal/receipts" class="flex items-center gap-2 text-sm">
+      <select name="status" onchange="this.form.requestSubmit()" class="rounded border border-slate-300 px-3 py-1.5">
+        <option value="">All statuses</option>
+        {% for s in ['RECORDED', 'RECONCILED', 'VOIDED'] %}
+        <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s.title() }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% if can_write %}
+    <a href="/internal/receipts/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Record receipt</a>
+    {% endif %}
+  </div>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Receipt</th><th class="px-4 py-2">Received on</th><th class="px-4 py-2 text-right">Amount</th><th class="px-4 py-2">Method</th><th class="px-4 py-2">Bank reference</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Recorded</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="border-t">
+        <td class="px-4 py-2 font-medium">{{ r.receipt_number }}</td>
+        <td class="px-4 py-2">{{ r.received_on }}</td>
+        <td class="px-4 py-2 text-right">{{ r.amount }} {{ r.currency }}</td>
+        <td class="px-4 py-2">{{ r.method }}</td>
+        <td class="px-4 py-2">{{ r.external_reference or '' }}</td>
+        <td class="px-4 py-2">{{ r.status }}</td>
+        <td class="px-4 py-2 whitespace-nowrap">{{ r.recorded_at | localtime }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/internal/receipts/{{ r.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="8">No receipts.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

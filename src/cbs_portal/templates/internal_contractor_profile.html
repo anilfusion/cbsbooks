@@ -1,0 +1,60 @@
+{% extends "app_layout.html" %}
+{% block title %}{{ profile.legal_name }} - CBS Portal{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-xl font-semibold">{{ profile.legal_name }}</h1>
+<p class="mb-6 text-sm text-slate-500">{{ profile.employee_code }} · {{ contractor.email }}</p>
+
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-6 text-sm shadow md:grid-cols-3">
+  <div><span class="block font-medium">Engagement</span>{{ profile.engagement_type }}</div>
+  <div><span class="block font-medium">Status</span>{{ profile.status }}</div>
+  <div><span class="block font-medium">Default rate</span>{{ profile.default_hourly_rate if profile.default_hourly_rate is not none else "not set" }} {{ profile.default_currency }}</div>
+  <div><span class="block font-medium">Start</span>{{ profile.start_date.isoformat() }}</div>
+  <div><span class="block font-medium">End</span>{{ profile.end_date.isoformat() if profile.end_date else "open" }}</div>
+  <div><span class="block font-medium">Phone</span>{{ profile.phone or "not set" }}</div>
+</section>
+
+<section class="mb-6 rounded-xl bg-white p-6 shadow">
+  <h2 class="mb-3 font-medium">Project assignments</h2>
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left"><tr><th class="px-3 py-2">Project</th><th class="px-3 py-2">Rate</th><th class="px-3 py-2">From</th><th class="px-3 py-2">To</th><th class="px-3 py-2">Status</th></tr></thead>
+    <tbody>
+    {% for a in assignments %}
+      <tr class="border-t">
+        <td class="px-3 py-2">{{ a.project.code }} {{ a.project.name }}</td>
+        <td class="px-3 py-2">{{ a.hourly_rate if a.hourly_rate is not none else "default" }} {{ a.currency }}</td>
+        <td class="px-3 py-2">{{ a.start_date.isoformat() }}</td>
+        <td class="px-3 py-2">{{ a.end_date.isoformat() if a.end_date else "open" }}</td>
+        <td class="px-3 py-2">{{ "Active" if a.is_active else "Ended" }}</td>
+      </tr>
+    {% else %}
+      <tr><td class="px-3 py-2 text-slate-500" colspan="5">No assignments.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if can_see_bank %}
+<section class="rounded-xl bg-white p-6 shadow">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="font-medium">Bank accounts (masked)</h2>
+    <a href="/internal/bank-accounts/new" class="text-sm text-blue-700 hover:underline">Add account</a>
+  </div>
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left"><tr><th class="px-3 py-2">Label</th><th class="px-3 py-2">Bank</th><th class="px-3 py-2">Account</th><th class="px-3 py-2">Currency</th><th class="px-3 py-2">Verification</th></tr></thead>
+    <tbody>
+    {% for row in accounts %}
+      <tr class="border-t">
+        <td class="px-3 py-2">{{ row.account.label }}</td>
+        <td class="px-3 py-2">{{ row.account.bank_name }}</td>
+        <td class="px-3 py-2">•••• {{ row.account.account_number_last4 }}</td>
+        <td class="px-3 py-2">{{ row.account.currency }}</td>
+        <td class="px-3 py-2">{{ row.account.verification_status }}</td>
+      </tr>
+    {% else %}
+      <tr><td class="px-3 py-2 text-slate-500" colspan="5">No bank accounts on file.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

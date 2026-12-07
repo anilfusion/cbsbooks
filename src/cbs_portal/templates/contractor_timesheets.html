@@ -1,0 +1,28 @@
+{% extends "app_layout.html" %}
+{% block title %}My timesheets - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold">My timesheets</h1>
+  <a href="/contractor/timesheets/{{ this_week }}" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">This week</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Week starting (Mon)</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Hours</th><th class="px-4 py-2">Submitted</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for t in timesheets %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ t.week_start }}</td>
+        <td class="px-4 py-2">{{ t.status }}</td>
+        <td class="px-4 py-2">{{ t.total_hours }}</td>
+        <td class="px-4 py-2">{{ t.submitted_at | localtime if t.submitted_at else '-' }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/contractor/timesheets/{{ t.week_start }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="5">No timesheets yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

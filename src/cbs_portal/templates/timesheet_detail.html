@@ -1,0 +1,120 @@
+{% extends "app_layout.html" %}
+{% block title %}Timesheet - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<div class="mb-4">
+  <a class="text-sm text-blue-700 hover:underline" href="{{ base }}/timesheets">&larr; All timesheets</a>
+  <h1 class="mt-2 text-xl font-semibold">{{ timesheet.owner.full_name }} &middot; week of {{ timesheet.week_start }}</h1>
+  <p class="text-sm text-slate-600">
+    Status: <span class="font-medium">{{ timesheet.status }}</span> &middot; Total {{ timesheet.total_hours }} h
+    {% if timesheet.submitted_at %}&middot; Submitted {{ timesheet.submitted_at | localtime }}{% endif %}
+  </p>
+  {% if timesheet.decision_comment %}<p class="mt-2 text-sm text-amber-800">Last comment: {{ timesheet.decision_comment }}</p>{% endif %}
+</div>
+
+<div class="mb-6 overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Date</th><th class="px-4 py-2">Project</th><th class="px-4 py-2">Hours</th><th class="px-4 py-2">Billable</th><th class="px-4 py-2">Task</th><th class="px-4 py-2">Description</th>{% if is_admin %}<th class="px-4 py-2"></th>{% endif %}</tr>
+    </thead>
+    <tbody>
+    {% for e in timesheet.entries | sort(attribute='work_date') %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ e.work_date }}</td>
+        <td class="px-4 py-2">{{ e.project.code }} {{ e.project.name }}</td>
+        <td class="px-4 py-2">{{ e.hours }}</td>
+        <td class="px-4 py-2">{{ 'Yes' if e.billable else 'No' }}</td>
+        <td class="px-4 py-2">{{ e.task }}</td>
+        <td class="px-4 py-2">{{ e.description or '' }}</td>
+        {% if is_admin %}
+        <td class="px-4 py-2 text-right">
+          <form method="post" action="/admin/entries/{{ e.id }}/delete" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="text-red-700 hover:underline">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="6">No entries.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if is_admin %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">Add or correct an entry</h2>
+  <form method="post" action="/admin/timesheets/{{ timesheet.id }}/entries" class="grid gap-3 md:grid-cols-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="block text-sm font-medium">Date
+      <input name="work_date" type="date" required value="{{ values.get('work_date', timesheet.week_start) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Project
+      <select name="project_id" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+        {% for value, text in project_options %}
+        <option value="{{ value }}">{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="block text-sm font-medium">Hours
+      <input name="hours" type="number" step="0.25" min="0.25" max="24" required value="{{ values.get('hours', '') }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Task <span class="text-red-600">*</span>
+      <input name="task" required maxlength="200" value="{{ values.get('task', '') }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium md:col-span-2">Description (optional)
+      <input name="description" maxlength="500" value="{{ values.get('description', '') }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <div class="flex items-end gap-3">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="billable" checked> Billable</label>
+      {{ button('Add') }}
+    </div>
+  </form>
+  <p class="mt-2 text-xs text-slate-500">Entries can be changed only while the timesheet is Draft or Returned. Reopen a submitted or approved timesheet first.</p>
+</section>
+
+{% if timesheet.status in ['SUBMITTED', 'APPROVED'] %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">Reopen timesheet</h2>
+  <form method="post" action="/admin/timesheets/{{ timesheet.id }}/reopen" class="flex flex-wrap items-end gap-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="block flex-1 text-sm font-medium">Reason (required, at least 5 characters)
+      <input name="reason" minlength="5" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    {{ button('Reopen as draft', 'danger') }}
+  </form>
+</section>
+{% endif %}
+{% endif %}
+
+{% if chain %}
+<section class="mb-6 rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">Approval chain{% if chain_name %}: {{ chain_name }}{% endif %}</h2>
+  <ol class="space-y-3 text-sm">
+    {% for step in chain %}
+    <li class="rounded border border-slate-200 p-3">
+      <div class="font-medium">{{ step.name }} <span class="text-slate-500">({{ step.rule }})</span>
+        <span class="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs">{{ step.status }}</span></div>
+      <ul class="mt-1 text-slate-600">
+        {% for t in step.tasks %}
+        <li>{{ t.approver }}: {{ t.decision }}{% if t.comment %} &mdash; {{ t.comment }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="rounded-xl bg-white p-5 shadow">
+  <h2 class="mb-3 font-medium">History</h2>
+  <ul class="space-y-1 text-sm">
+    {% for h in history %}
+    <li>{{ h.occurred_at | localtime }} &middot; {{ h.from_status or 'NEW' }} &rarr; {{ h.to_status }}{% if h.comment %} &middot; {{ h.comment }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

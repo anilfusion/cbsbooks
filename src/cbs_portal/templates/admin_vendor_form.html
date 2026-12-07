@@ -1,0 +1,18 @@
+{% extends "app_layout.html" %}
+{% from "macros.html" import field, select, button %}
+{% block title %}Vendor - CBS Portal{% endblock %}
+{% block content %}
+{% set v = values or {} %}
+<h1 class="mb-4 text-xl font-semibold">{{ "Edit vendor" if vendor else "New vendor" }}</h1>
+<form method="post" action="{{ '/admin/vendors/' ~ vendor.id if vendor else '/admin/vendors/new' }}"
+      class="grid max-w-3xl gap-4 rounded-xl bg-white p-6 shadow md:grid-cols-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {{ field("code", "Code", v.get("code", vendor.code if vendor else ""), required=true) }}
+  {{ field("name", "Name", v.get("name", vendor.name if vendor else ""), required=true) }}
+  {{ field("email", "Email", v.get("email", vendor.email or "" if vendor else ""), type="email") }}
+  {{ field("phone", "Phone", v.get("phone", vendor.phone or "" if vendor else "")) }}
+  {{ field("tax_reference", "Tax reference", v.get("tax_reference", vendor.tax_reference or "" if vendor else "")) }}
+  {{ select("status", "Status", status_options, v.get("status", vendor.status if vendor else "ACTIVE")) }}
+  <div class="md:col-span-2">{{ button("Save vendor") }}</div>
+</form>
+{% endblock %}

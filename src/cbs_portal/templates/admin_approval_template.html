@@ -1,0 +1,73 @@
+{% extends "app_layout.html" %}
+{% block title %}{{ template.name }} - CBS Portal{% endblock %}
+{% block content %}
+{% from "macros.html" import button %}
+<div class="mb-4">
+  <a class="text-sm text-blue-700 hover:underline" href="/admin/approval-templates">&larr; All chains</a>
+  <h1 class="mt-2 text-xl font-semibold">{{ template.name }}</h1>
+  <p class="text-sm text-slate-600">
+    {{ 'Timesheets' if template.entity_type == 'TIMESHEET' else 'Invoices' }}
+    &middot; {% if template.is_default %}Default{% elif template.contractor_user_id or template.project_id %}Override{% else %}Scoped{% endif %}
+  </p>
+</div>
+
+<section class="mb-6 space-y-3">
+  {% for step in template.steps %}
+  <div class="rounded-xl bg-white p-4 shadow">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="font-medium">Step {{ step.step_no }}: {{ step.name }}
+          <span class="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs">{{ step.decision_rule }}</span></div>
+        <div class="mt-1 text-sm text-slate-600">
+          {% if step.decision_rule == 'ANY' %}One of:{% else %}All of:{% endif %}
+          {% for a in step.approvers %}{{ a.user.full_name }}{% if not loop.last %}, {% endif %}{% else %}<span class="text-red-700">no approvers</span>{% endfor %}
+        </div>
+      </div>
+      <form method="post" action="/admin/approval-steps/{{ step.id }}/remove">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="text-sm text-red-700 hover:underline">Remove</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-sm text-slate-500">No steps yet. Add the first step below.</p>
+  {% endfor %}
+</section>
+
+<section class="max-w-xl rounded-xl bg-white p-6 shadow">
+  <h2 class="mb-3 font-medium">Add a step</h2>
+  <form method="post" action="/admin/approval-templates/{{ template.id }}/steps" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="block text-sm font-medium">Step name
+      <input name="name" required maxlength="100" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+    </label>
+    <label class="block text-sm font-medium">Rule
+      <select name="rule" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm">
+        <option value="ANY">ANY: one approver is enough</option>
+        <option value="ALL">ALL: every approver must approve</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend class="text-sm font-medium">Approvers (users with the Approver role)</legend>
+      {% for u in candidates %}
+      <label class="mt-1 flex items-center gap-2 text-sm">
+        <input type="checkbox" name="approver_ids" value="{{ u.id }}"> {{ u.full_name }} <span class="text-slate-500">{{ u.email }}</span>
+      </label>
+      {% else %}
+      <p class="text-sm text-red-700">No active users have the Approver role yet.</p>
+      {% endfor %}
+    </fieldset>
+    {{ button("Add step") }}
+  </form>
+</section>
+
+<section class="mt-6 max-w-xl rounded-xl bg-white p-6 shadow">
+  <h2 class="mb-2 font-medium">Delete this chain</h2>
+  <p class="mb-3 text-sm text-slate-600">Only a chain that no approval round has used can be deleted.</p>
+  <form method="post" action="/admin/approval-templates/{{ template.id }}/delete"
+        onsubmit="return confirm('Delete this approval chain? This cannot be undone.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {{ button("Delete chain", "danger") }}
+  </form>
+</section>
+{% endblock %}

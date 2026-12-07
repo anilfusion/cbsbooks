@@ -1,0 +1,28 @@
+{% extends "app_layout.html" %}
+{% block title %}Projects - CBS Portal{% endblock %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between">
+  <h1 class="text-xl font-semibold">Projects</h1>
+  <a href="/admin/projects/new" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">New project</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-2">Code</th><th class="px-4 py-2">Name</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Billable</th><th class="px-4 py-2"></th></tr>
+    </thead>
+    <tbody>
+    {% for p in all_projects %}
+      <tr class="border-t">
+        <td class="px-4 py-2">{{ p.code }}</td>
+        <td class="px-4 py-2">{{ p.name }}</td>
+        <td class="px-4 py-2">{{ p.status }}</td>
+        <td class="px-4 py-2">{{ "Yes" if p.billable else "No" }}</td>
+        <td class="px-4 py-2 text-right"><a class="text-blue-700 hover:underline" href="/admin/projects/{{ p.id }}">Open</a></td>
+      </tr>
+    {% else %}
+      <tr><td class="px-4 py-3 text-slate-500" colspan="5">No projects yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

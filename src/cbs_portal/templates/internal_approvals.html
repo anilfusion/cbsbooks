@@ -1,0 +1,31 @@
+{% extends "app_layout.html" %}
+{% block title %}Approvals - CBS Portal{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-xl font-semibold">Approvals</h1>
+<p class="mb-4 text-sm text-slate-600">Items waiting for your decision. Returning or rejecting needs a comment.</p>
+{% for row in rows %}
+<div class="mb-4 rounded-xl bg-white p-4 shadow">
+  <div class="flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <div class="text-xs font-medium uppercase text-slate-500">{{ row.kind }}</div>
+      <div class="font-medium">{{ row.owner }} &middot; {{ row.title }}</div>
+      <div class="text-sm text-slate-600">{{ row.subtitle }}</div>
+      <div class="text-xs text-slate-500">Step: {{ row.task.step_name }} ({{ row.task.decision_rule }})</div>
+    </div>
+    <a class="text-sm text-blue-700 hover:underline" href="{{ row.link }}">View details</a>
+  </div>
+  <form method="post" action="/internal/approvals/{{ row.task.id }}/decide" class="mt-3 space-y-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="comment" rows="2" placeholder="Comment (required to return or reject)"
+              class="w-full rounded border border-slate-300 px-3 py-2 text-sm"></textarea>
+    <div class="flex gap-2">
+      <button name="decision" value="APPROVED" class="rounded bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-600">Approve</button>
+      <button name="decision" value="RETURNED" class="rounded bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500">Return</button>
+      <button name="decision" value="REJECTED" class="rounded bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">Reject</button>
+    </div>
+  </form>
+</div>
+{% else %}
+<p class="text-sm text-slate-500">Nothing waiting for you.</p>
+{% endfor %}
+{% endblock %}

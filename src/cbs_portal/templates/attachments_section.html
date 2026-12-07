@@ -1,0 +1,28 @@
+{% from "macros.html" import button %}
+<section id="attachments" class="mb-6 rounded-xl bg-white p-5 shadow text-sm">
+  <h2 class="mb-3 font-medium">Attachments</h2>
+  {% if request.query_params.get('attach_error') %}
+    <div class="mb-3 rounded bg-red-50 p-3 text-red-700" role="alert">{{ request.query_params.get('attach_error') }}</div>
+  {% endif %}
+  {% if attachments %}
+  <ul class="mb-4 space-y-1">
+    {% for a in attachments %}
+    <li class="flex flex-wrap gap-2">
+      <a class="text-blue-700 hover:underline" href="/attachments/{{ a.id }}">{{ a.original_filename }}</a>
+      <span class="text-slate-500">{{ a.content_type }} &middot; {{ (a.size_bytes / 1024) | round(1) }} KB &middot; added {{ a.uploaded_at | localtime }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mb-4 text-slate-500">No files attached.</p>
+  {% endif %}
+  {% if can_upload %}
+  <form method="post" action="{{ upload_action }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="block font-medium">File (PDF, PNG or JPG, up to 10 MB)
+      <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required class="mt-1 block text-sm">
+    </label>
+    {{ button('Attach file') }}
+  </form>
+  {% endif %}
+</section>
