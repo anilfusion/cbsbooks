@@ -37,7 +37,7 @@ Edit `.env` and set:
 | `CBS_ENV` | `prod` |
 | `CBS_DB_PASSWORD` | a long random value, e.g. `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` |
 | `CBS_SESSION_SECRET` | a different long random value |
-| `CBS_COOKIE_SECURE` | `false` if you reach the portal over plain HTTP (LAN or Tailscale IP), otherwise leave unset |
+| `CBS_COOKIE_SECURE` | leave unset (the default for `prod` is HTTPS-only cookies, which the Tailscale HTTPS setup needs) |
 | `CBS_BANK_DATA_KEY` | the key you generated for the local run. **Keep a copy outside the NAS.** |
 
 Keep `.env` out of git and out of shared folders.
@@ -50,7 +50,7 @@ docker compose up -d --build
 
 The first build takes a few minutes. The app applies database migrations on start.
 
-Open `http://<NAS-IP>:8000/login` from the same network.
+The portal listens on port 8000 on the NAS. Do the HTTPS setup in step 6 before users sign in, because the session cookie only works over HTTPS on a `prod` install.
 
 ## 5. Accounts
 
@@ -64,16 +64,26 @@ docker compose run --rm app python scripts/seed.py
 2. Change the passwords of the other demo accounts, or disable them, so no known password works on the NAS.
 3. Create the real users from the admin screen and set each user's time zone.
 
-## 6. Access from outside your home
+## 6. Access from outside your home, over HTTPS
 
-Use Tailscale. Do not open a port on your router.
+Use Tailscale, with `tailscale serve` in front of the portal. Do not open a port on your router, and do not use `tailscale funnel`: funnel makes the site public on the internet, while serve keeps it to your tailnet.
 
-1. Install Tailscale on the NAS and sign in.
-2. Install Tailscale on each user's device and sign in to the same tailnet.
-3. Users open `http://<NAS-tailscale-name>:8000/login` (or the Tailscale IP).
+1. In the Tailscale admin console, turn on **MagicDNS** and **HTTPS certificates** for the tailnet.
+2. Install Tailscale on the NAS and sign in.
+3. On the NAS, start the HTTPS proxy in front of the portal:
 
-Because this is plain HTTP, set `CBS_COOKIE_SECURE=false` in `.env`, then run `docker compose up -d` again.
-If you later enable HTTPS through Tailscale (`tailscale serve`), remove that line so the cookie is HTTPS-only again.
+   ```bash
+   tailscale serve --bg 8000
+   tailscale serve status
+   ```
+
+   `serve status` shows the address, in the form `https://<nas-name>.<tailnet>.ts.net`.
+4. Install Tailscale on each user's device and sign in to the same tailnet.
+5. Users open the `https://…ts.net` address from step 3.
+
+Keep `CBS_COOKIE_SECURE` unset, as in step 3. The app already trusts the forwarded headers from the proxy, so the cookie is sent over HTTPS.
+
+If the NAS's Tailscale is installed as a container rather than an app on the host, `tailscale serve` has to run inside that container. Check which one you have before step 3.
 
 ## 7. Restarts
 
@@ -107,5 +117,6 @@ docker compose up -d --build
 - Change the admin and contractor passwords from the demo ones.
 - Confirm the backup restores on a test copy.
 - Decide who can sign in, and check each user's role and time zone.
-- Plan HTTPS (Tailscale serve or a reverse proxy) before anything beyond a small trial.
+- Confirm the `https://…ts.net` address loads the login page from a phone that is off your home Wi-Fi.
+- Anyone who joins your tailnet can reach the portal, so limit the tailnet to the people who should use it.
 - Remember the NAS and the internet connection are single points of failure. A UPS helps with power.
