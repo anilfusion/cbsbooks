@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 from cbs_portal.models.identity import Role, User
 from cbs_portal.security.csrf import get_csrf_token
 from cbs_portal.security.rbac import require_any_role
+from cbs_portal.services.headlines import SOURCE_NAME, top_headlines
 
 router = APIRouter()
 
@@ -19,6 +20,8 @@ def _render_area(request: Request, user: User, title: str) -> HTMLResponse:
             "user": user,
             "roles": sorted(user.role_names),
             "csrf_token": get_csrf_token(request),
+            "headlines": top_headlines(5),
+            "headline_source": SOURCE_NAME,
         },
     )
 
