@@ -42,8 +42,4 @@ def internal_home(
 def contractor_home(
     request: Request, user: User = Depends(require_any_role(Role.CONTRACTOR))
 ) -> HTMLResponse:
-    return request.app.state.templates.TemplateResponse(
-        request=request,
-        name="contractor_home.html",
-        context={"user": user, "csrf_token": get_csrf_token(request)},
-    )
+    return _render_area(request, user, "Contractor portal")
