@@ -66,24 +66,28 @@ docker compose run --rm app python scripts/seed.py
 
 ## 6. Access from outside your home, over HTTPS
 
-Use Tailscale, with `tailscale serve` in front of the portal. Do not open a port on your router, and do not use `tailscale funnel`: funnel makes the site public on the internet, while serve keeps it to your tailnet.
+A `tailscale` container in the compose file joins your tailnet as `cbs-portal` and serves the portal over HTTPS. Nothing is opened on your router, and nothing is published to the internet. Do not use `tailscale funnel`: it would make the site public.
 
-1. In the Tailscale admin console, turn on **MagicDNS** and **HTTPS certificates** for the tailnet.
-2. Install Tailscale on the NAS and sign in.
-3. On the NAS, start the HTTPS proxy in front of the portal:
+1. In the Tailscale admin console, turn on **MagicDNS** and **HTTPS certificates**.
+2. Create an auth key: **Settings → Keys → Generate auth key**. Reusable is fine. Copy it once; it's shown only once.
+3. Put the key and the profile in `.env` on the NAS:
+
+   ```
+   COMPOSE_PROFILES=nas
+   TS_AUTHKEY=tskey-auth-...
+   ```
+4. Install Tailscale on each user's device and sign in to the same tailnet.
+5. Once the containers are up (step 4 of this guide), check the address:
 
    ```bash
-   tailscale serve --bg 8000
-   tailscale serve status
+   docker compose logs tailscale | tail -20
    ```
 
-   `serve status` shows the address, in the form `https://<nas-name>.<tailnet>.ts.net`.
-4. Install Tailscale on each user's device and sign in to the same tailnet.
-5. Users open the `https://…ts.net` address from step 3.
+   The log shows the `https://cbs-portal.<tailnet>.ts.net` address. Users open that address.
 
-Keep `CBS_COOKIE_SECURE` unset, as in step 3. The app already trusts the forwarded headers from the proxy, so the cookie is sent over HTTPS.
+The portal's port 8000 is now bound to the NAS's localhost only, so it is not reachable from your LAN. Keep `CBS_COOKIE_SECURE` unset so the session cookie is HTTPS-only.
 
-If the NAS's Tailscale is installed as a container rather than an app on the host, `tailscale serve` has to run inside that container. Check which one you have before step 3.
+Once it's working, you can remove `TS_AUTHKEY` from `.env`. The container keeps its login in the `ts_state` volume.
 
 ## 7. Restarts
 
