@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: cbs_portal
     # Only this machine can reach the database (for `uv run` on the host). Not on the network.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${CBS_DB_PORT:-5432}:5432"
     volumes:
       - cbs_pgdata:/var/lib/postgresql/data
     healthcheck:
