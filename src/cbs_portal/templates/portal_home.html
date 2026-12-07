@@ -28,7 +28,7 @@
 </style>
 
 <div id="cbs-greeting"
-     class="relative flex min-h-[24rem] items-end overflow-hidden rounded-2xl bg-cover bg-center p-8 text-white shadow-lg"
+     class="relative flex min-h-[32rem] items-end overflow-hidden rounded-2xl bg-cover bg-center p-8 text-white shadow-lg"
      style="background-image: linear-gradient(90deg, rgba(15,23,42,0.6), rgba(15,23,42,0.1)), url('/static/brand/sf-downtown.jpg'), linear-gradient(135deg, #0ea5e9, #4338ca);"
      data-name="{{ user.full_name }}">
   <div class="cbs-text flex flex-wrap items-center gap-6">
@@ -39,7 +39,6 @@
       <p id="cbs-when" class="text-sm opacity-90"></p>
       <h1 id="cbs-greet" class="text-3xl font-semibold">Welcome</h1>
       <p class="mt-1 text-sm opacity-90">{{ area }}</p>
-      <p id="cbs-place" class="text-sm opacity-90"></p>
     </div>
   </div>
   <div class="cbs-shine"></div>
@@ -57,11 +56,6 @@
     document.getElementById("cbs-when").textContent =
       now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) +
       " · " + now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    // City from the device's time zone, e.g. "America/Los_Angeles" -> "Los Angeles".
-    // Nothing about the location is sent to a server.
-    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    var city = zone.split("/").pop().replace(/_/g, " ");
-    document.getElementById("cbs-place").textContent = city ? "You are in " + city : "";
   })();
 </script>
 {% endblock %}
