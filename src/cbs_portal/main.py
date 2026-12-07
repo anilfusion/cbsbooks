@@ -70,7 +70,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         session_cookie="cbs_session",
         max_age=8 * 60 * 60,
         same_site="lax",
-        https_only=settings.env not in {"local", "test"},
+        https_only=(
+            settings.cookie_secure
+            if settings.cookie_secure is not None
+            else settings.env not in {"local", "test"}
+        ),
     )
 
     routers = (auth.router, areas.router, admin.router, admin_timesheets.router,
