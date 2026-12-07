@@ -28,10 +28,11 @@
 </style>
 
 <div id="cbs-greeting"
-     class="relative flex min-h-[32rem] items-end overflow-hidden rounded-2xl bg-cover bg-center p-8 text-white shadow-lg"
-     style="background-image: linear-gradient(90deg, rgba(15,23,42,0.6), rgba(15,23,42,0.1)), url('/static/brand/sf-downtown.jpg'), linear-gradient(135deg, #0ea5e9, #4338ca);"
+     class="relative flex min-h-[32rem] items-end overflow-hidden rounded-2xl bg-slate-700 p-8 text-white shadow-lg"
      data-name="{{ user.full_name }}">
-  <div class="cbs-text flex flex-wrap items-center gap-6">
+  <div id="cbs-slides" class="absolute inset-0"></div>
+  <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(15,23,42,0.6), rgba(15,23,42,0.1));"></div>
+  <div class="cbs-text relative flex flex-wrap items-center gap-6">
     <div class="cbs-logo rounded-xl bg-white p-3 shadow">
       <img src="/static/brand/cbs-logo.jpeg" alt="CBS logo" class="h-16 w-auto">
     </div>
@@ -50,6 +51,31 @@
     var now = new Date();
     var hour = now.getHours();
     var part = hour < 12 ? "morning" : (hour < 17 ? "afternoon" : "evening");
+    // Slideshow: day pictures between 6am and 6pm on the viewer's clock, night pictures otherwise.
+    var base = "/static/brand/slides/";
+    var cities = ["new-york", "london", "tokyo", "dubai", "singapore", "hong-kong",
+                  "sydney", "paris", "chicago", "mumbai"];
+    var photos = ["dubai-photo.jpg", "sf-downtown.jpg"];
+    var names = (hour >= 6 && hour < 18)
+      ? cities.map(function (c) { return c + "-day.jpg"; }).concat(photos)
+      : cities.map(function (c) { return c + "-night.jpg"; }).concat(photos);
+    var slides = document.getElementById("cbs-slides");
+    var els = names.map(function (n, i) {
+      var el = document.createElement("div");
+      el.className = "absolute inset-0 bg-cover bg-center";
+      el.style.backgroundImage = "url('" + base + n + "')";
+      el.style.transition = "opacity 1.5s ease-in-out";
+      el.style.opacity = i === 0 ? "1" : "0";
+      slides.appendChild(el);
+      return el;
+    });
+    var current = 0;
+    setInterval(function () {
+      els[current].style.opacity = "0";
+      current = (current + 1) % els.length;
+      els[current].style.opacity = "1";
+    }, 6000);
+
     document.getElementById("cbs-greet").textContent =
       "Good " + part + (name ? ", " + name : "") + "!";
     document.getElementById("cbs-when").textContent =
