@@ -128,6 +128,8 @@ async def user_create(request: Request, user: AdminUser, db: Session = Depends(g
         return render(request, "admin_user_form.html", user, status_code=400, error=str(exc),
                       values=dict(form), checked_roles=form.getlist("roles"),
                       **_user_form_context(db, None))
+    # Save before redirecting, so the new user's page exists when the browser opens it.
+    db.commit()
     return RedirectResponse(f"/admin/users/{created.id}", status_code=303)
 
 
@@ -169,6 +171,7 @@ async def user_update(request: Request, user_id: uuid.UUID, user: AdminUser,
         return render(request, "admin_user_form.html", user, status_code=400, error=str(exc),
                       values=dict(form), checked_roles=form.getlist("roles"),
                       **_user_form_context(db, target))
+    db.commit()
     return RedirectResponse(f"/admin/users/{user_id}?saved=1", status_code=303)
 
 
