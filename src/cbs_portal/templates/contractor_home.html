@@ -1,0 +1,61 @@
+{% extends "app_layout.html" %}
+{% block title %}Contractor portal - CBS Portal{% endblock %}
+{% block content %}
+<style>
+  @keyframes cbs-flash {
+    0% { transform: translateX(-120%) skewX(-20deg); opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+  }
+  @keyframes cbs-logo-in {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes cbs-text-in {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .cbs-shine {
+    position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    animation: cbs-flash 1.6s ease-out 0.3s 1 both;
+    pointer-events: none;
+  }
+  .cbs-logo { animation: cbs-logo-in 0.8s ease-out both; }
+  .cbs-text { animation: cbs-text-in 0.9s ease-out 0.3s both; }
+</style>
+
+<div id="cbs-greeting" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-500 via-sky-600 to-indigo-700 p-8 text-white shadow-lg"
+     data-name="{{ user.full_name }}">
+  <div class="cbs-text flex flex-wrap items-center gap-6">
+    <div class="cbs-logo rounded-xl bg-white p-3 shadow">
+      <img src="/static/brand/cbs-logo.jpeg" alt="CBS logo" class="h-16 w-auto">
+    </div>
+    <div>
+      <p id="cbs-when" class="text-sm opacity-90"></p>
+      <h1 id="cbs-greet" class="text-3xl font-semibold">Welcome</h1>
+      <p id="cbs-place" class="mt-1 text-sm opacity-90"></p>
+    </div>
+  </div>
+  <div class="cbs-shine"></div>
+</div>
+
+<script>
+  (function () {
+    var card = document.getElementById("cbs-greeting");
+    var name = (card.dataset.name || "").split(" ")[0];
+    var now = new Date();
+    var hour = now.getHours();
+    var part = hour < 12 ? "morning" : (hour < 17 ? "afternoon" : "evening");
+    document.getElementById("cbs-greet").textContent =
+      "Good " + part + (name ? ", " + name : "") + "!";
+    document.getElementById("cbs-when").textContent =
+      now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" }) +
+      " · " + now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    // City from the device's time zone, e.g. "Asia/Kolkata" -> "Kolkata". No location data is sent anywhere.
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var city = zone.split("/").pop().replace(/_/g, " ");
+    document.getElementById("cbs-place").textContent = city ? "You are in " + city : "";
+  })();
+</script>
+{% endblock %}
